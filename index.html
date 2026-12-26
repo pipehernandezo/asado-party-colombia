@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Asado Party">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0a0e">
+  <meta name="description" content="ASADO PARTY — Edición Colombia: 9 juegos de fiesta 100% offline con marcador de equipos, ruleta de castigos y sabor colombiano.">
+
+  <title>ASADO PARTY — Edición Colombia</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- BARRA SUPERIOR GLOBAL -->
+  <header class="top-bar" role="banner">
+    <div class="top-bar-inner">
+      <div class="top-controls-row">
+        <button type="button" class="brand-btn" id="home-brand-btn" aria-label="Ir al menú principal">
+          <img src="./icons/icon.svg" alt="Asado Party" class="brand-icon" width="38" height="38">
+          <div class="brand-titles">
+            <span class="brand-name">ASADO PARTY</span>
+            <span class="brand-sub">🇨🇴 Edición Colombia · 100% Offline</span>
+          </div>
+        </button>
+
+        <div class="global-actions">
+          <!-- Switch Global de Intensidad -->
+          <div class="intensity-switch" role="group" aria-label="Selector de intensidad">
+            <button type="button" class="intensity-opt" id="btn-mode-tranqui" data-mode="tranqui">
+              🟢 Tranqui
+            </button>
+            <button type="button" class="intensity-opt" id="btn-mode-spicy" data-mode="spicy">
+              🌶️ Picante
+            </button>
+          </div>
+
+          <button type="button" class="tool-btn" id="btn-mute" aria-label="Silenciar o activar sonido" title="Sonido (Atajo: M)">
+            <span id="mute-icon" aria-hidden="true">🔊</span>
+            <span class="tool-btn-label" id="mute-label">Sonido</span>
+          </button>
+
+          <button type="button" class="tool-btn" id="btn-reset-game" aria-label="Reiniciar partida" title="Reiniciar puntajes y mazos">
+            <span aria-hidden="true">🔄</span>
+            <span class="tool-btn-label">Reiniciar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MARCADOR DE EQUIPOS SIEMPRE VISIBLE -->
+      <div class="scoreboard-row">
+        <div class="scoreboard-strip" id="scoreboard-strip" aria-label="Marcador de equipos"></div>
+        <button type="button" class="team-config-btn" id="btn-edit-teams" title="Configurar equipos (2 a 6)" aria-label="Configurar equipos">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-stage" id="main-stage" role="main"></main>
+
+  <!-- BOTÓN FLOTANTE RULETA DE CASTIGOS -->
+  <button type="button" class="fab-roulette" id="btn-open-roulette" aria-label="Abrir Ruleta de Castigos">
+    <span class="fab-wheel-icon" aria-hidden="true">🎡</span>
+    <span>Ruleta de Castigos</span>
+  </button>
+
+  <!-- MODAL: RULETA DE CASTIGOS -->
+  <div class="modal-backdrop hidden" id="modal-roulette" role="dialog" aria-modal="true" aria-labelledby="roulette-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="roulette-title">🎡 Ruleta de Castigos</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-roulette" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="roulette-wrap">
+        <div class="roulette-pointer" aria-hidden="true"></div>
+        <canvas id="roulette-canvas" width="420" height="420" aria-label="Ruleta de castigos"></canvas>
+        <div class="roulette-result hidden" id="roulette-result">
+          <p class="roulette-result-title" id="roulette-result-title"></p>
+          <p class="roulette-result-detail" id="roulette-result-detail"></p>
+        </div>
+        <button type="button" class="btn btn-primary btn-xl" id="btn-spin-roulette" style="width: 100%;">
+          🔥 ¡GIRAR RULETA!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR EQUIPOS (2 A 6) -->
+  <div class="modal-backdrop hidden" id="modal-teams" role="dialog" aria-modal="true" aria-labelledby="teams-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="teams-modal-title">⚙️ Configurar Equipos (2 a 6)</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-teams" aria-label="Cerrar">✕</button>
+      </div>
+      <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">
+        Toca el emoji o el círculo de color para cambiarlos. Los cambios se guardan automáticamente.
+      </p>
+      <div class="teams-editor-list" id="teams-editor-list"></div>
+      <div class="action-row">
+        <button type="button" class="btn btn-turq" id="btn-add-team">➕ Agregar equipo</button>
+        <button type="button" class="btn btn-primary" data-close-modal="modal-teams">✅ Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR REINICIO -->
+  <div class="modal-backdrop hidden" id="modal-reset" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="reset-modal-title">🔄 Reiniciar partida</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-reset" aria-label="Cerrar">✕</button>
+      </div>
+      <p style="margin:0;color:var(--text-muted);font-size:1.02rem;">
+        ¿Qué quieres reiniciar para seguir el asado?
+      </p>
+      <div class="action-row" style="flex-direction:column;">
+        <button type="button" class="btn btn-gold" id="btn-reset-scores-only" style="width:100%;">
+          📊 Poner puntajes en 0 (mantener tarjetas usadas)
+        </button>
+        <button type="button" class="btn btn-danger" id="btn-reset-all" style="width:100%;">
+          🔥 Reiniciar TODO (puntajes + barajar todos los mazos)
+        </button>
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-reset" style="width:100%;">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: EXPLOSIÓN BOMBA -->
+  <div class="explosion-overlay hidden" id="explosion-overlay" role="alertdialog" aria-modal="true">
+    <div style="font-size:clamp(4rem,15vw,8rem);line-height:1;">💥</div>
+    <h2 class="explosion-title">¡BOOOM!</h2>
+    <p class="explosion-sub">¡Explotó la bomba! Quien tenía el turno toma 2 sorbos 🍺</p>
+    <button type="button" class="btn btn-gold btn-xl" id="btn-dismiss-explosion">
+      💣 Siguiente categoría
+    </button>
+  </div>
+
+  <!-- OVERLAY: CUENTA REGRESIVA SEÑALEN -->
+  <div class="countdown-overlay hidden" id="countdown-overlay" role="status" aria-live="assertive">
+    <div id="countdown-content"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
